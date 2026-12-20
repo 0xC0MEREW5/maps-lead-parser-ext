@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>База лидов — Maps Lead Parser</title>
+  <style>
+    :root { --bg:#000000; --panel:#0d0d0d; --panel2:#171717; --border:#2b2b2b; --text:#f5f5f5; --muted:#a3a3a3; --accent:#ffffff; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); }
+    .wrap { max-width: 1520px; margin: 0 auto; padding: 18px 20px; }
+    header { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+    header h1 { margin: 0; font-size: 20px; color: #ffffff; }
+    .controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 12px; }
+    input[type="text"], input[type="number"], select { background: var(--panel2); border: 1px solid #333333; color: var(--text); border-radius: 7px; padding: 7px 10px; font-size: 12.5px; outline: none; }
+    input[type="text"]:focus, input[type="number"]:focus, select:focus { border-color: #ffffff; }
+    input[type="checkbox"] { accent-color: #ffffff; }
+    .btn { background: var(--panel2); border: 1px solid #333333; color: var(--text); border-radius: 7px; padding: 7px 12px; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+    .btn-primary { background: var(--accent); color: #000000; border-color: #ffffff; }
+    .btn:hover { opacity: 0.88; }
+    .check { display: flex; align-items: center; gap: 5px; font-size: 12px; cursor: pointer; }
+    .table-wrap { overflow: auto; max-height: 76vh; border: 1px solid var(--border); border-radius: 12px; background: var(--panel); }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; min-width: 1400px; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+    th { position: sticky; top: 0; background: #141414; color: var(--muted); white-space: nowrap; z-index: 1; }
+    tr:hover td { background: rgba(255,255,255,0.05); }
+    a { color: #ffffff; text-decoration: underline; }
+    a:hover { color: #d4d4d4; }
+    .badge { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 11px; border: 1px solid #525252; color: #f5f5f5; background: #1a1a1a; white-space: nowrap; }
+    .count { font-size: 13px; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>База организаций — Яндекс Карты и 2ГИС</h1>
+        <div class="count" id="countText">Загрузка...</div>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap">
+        <button class="btn btn-primary" id="csvBtn">Скачать CSV (Excel)</button>
+        <button class="btn" id="jsonBtn">Скачать JSON</button>
+        <button class="btn" id="csvAllBtn">Вся база (CSV)</button>
+        <button class="btn" id="refreshBtn">Обновить</button>
+        <button class="btn" id="clearBtn">Очистить базу</button>
+      </div>
+    </header>
+
+    <div class="controls">
+      <select id="preset"></select>
+      <input id="search" type="text" placeholder="Поиск по названию, адресу, категории..." style="min-width:240px" />
+      <label class="check"><input type="checkbox" id="withoutWebsite" /> Без сайта</label>
+      <label class="check"><input type="checkbox" id="withoutSocials" /> Без соцсетей</label>
+      <label class="check"><input type="checkbox" id="requirePhone" /> Есть телефон</label>
+      <label class="check"><input type="checkbox" id="withoutPhone" /> Без телефона</label>
+      <input id="minRating" type="number" step="0.1" min="0" max="5" placeholder="Рейтинг от" style="width:95px" />
+      <input id="maxRating" type="number" step="0.1" min="0" max="5" placeholder="до (<)" style="width:85px" />
+      <input id="maxReviews" type="number" min="0" placeholder="Отзывов ≤" style="width:95px" />
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead id="thead"></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+  </div>
+  <script src="../shared/utils.js"></script>
+  <script src="results.js"></script>
+</body>
+</html>
